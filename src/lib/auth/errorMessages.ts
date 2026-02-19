@@ -21,7 +21,7 @@ const errorMessages: Record<string, string> = {
   
   // Google Sign In Errors
   "auth/popup-closed-by-user": "Sign-in was cancelled. Please try again.",
-  "auth/popup-blocked": "Sign-in popup was blocked. Please allow popups for this site.",
+  "auth/popup-blocked": "Sign-in popup was blocked. We will try a different method.",
   "auth/account-exists-with-different-credential": "An account already exists with this email using a different sign-in method.",
   
   // Password Reset Errors
@@ -49,14 +49,27 @@ const DEFAULT_ERROR_MESSAGE = "An unexpected error occurred. Please try again.";
  * @returns A user-friendly error message
  */
 export function getAuthErrorMessage(error: unknown): string {
+  console.error("getAuthErrorMessage received error:", {
+    error,
+    type: typeof error,
+    isFirebaseError: error instanceof Error,
+    code: (error as any)?.code || "N/A",
+    message: error instanceof Error ? error.message : String(error),
+    stack: error instanceof Error ? error.stack : "N/A"
+  });
+
   if (error instanceof FirebaseError) {
-    return errorMessages[error.code] || DEFAULT_ERROR_MESSAGE;
+    const message = errorMessages[error.code] || DEFAULT_ERROR_MESSAGE;
+    console.log(`Firebase error (${error.code}):`, message);
+    return message;
   }
   
   if (error instanceof Error) {
+    console.log("Generic error:", error.message);
     return error.message || DEFAULT_ERROR_MESSAGE;
   }
   
+  console.log("Unknown error type:", typeof error);
   return DEFAULT_ERROR_MESSAGE;
 }
 

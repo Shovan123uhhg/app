@@ -180,8 +180,14 @@ export async function searchProducts(query: string): Promise<Product[]> {
       })));
     }
     
-    // Convert Mongoose documents to plain JavaScript objects to avoid circular references and stack overflow
-    return products.map(product => product.toObject({ flattenMaps: true }));
+    // Convert Mongoose documents to plain JavaScript objects with proper serialization
+    // JSON.parse(JSON.stringify()) converts ObjectId to string and Date to ISO string
+    const serializedProducts = products.map(product => {
+      const plainObj = product.toObject({ flattenMaps: true });
+      return JSON.parse(JSON.stringify(plainObj));
+    });
+    
+    return serializedProducts;
   } catch (error) {
     if (process.env.NODE_ENV === 'development') {
       console.error('Error searching products:', error);
@@ -339,5 +345,28 @@ export async function getSubcategoryDetails(
   } catch (error) {
     console.error('Error getting subcategory details:', error);
     return null;
+  }
+}
+
+// Get related products based on subcategory (excludes current product)
+export async function getRelatedProducts(
+  subcategory: string,
+  excludeProductId: string,
+  limit: number = 8
+): Promise<Product[]> {
+  try {
+    await connectToDatabase();
+    const products = await ProductModel.find({
+      subcategory,
+      _id: { $ne: excludeProductId },
+      $or: [{ isActive: true }, { isActive: { $exists: false } }]
+    })
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .exec();
+    return products.map(product => product.toObject({ flattenMaps: true }));
+  } catch (error) {
+    console.error('Error getting related products:', error);
+    throw new Error('Failed to fetch related products');
   }
 }

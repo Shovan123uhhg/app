@@ -48,16 +48,6 @@ function ProductSectionSkeleton() {
   );
 }
 
-// Default hero slide
-const defaultHeroSlide = {
-  id: '1',
-  imageUrl: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&h=600&fit=crop',
-  title: 'Summer Collection 2024',
-  subtitle: 'Discover the latest trends with up to 50% off',
-  ctaText: 'Shop Now',
-  ctaLink: '/categories'
-};
-
 export default function Home() {
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);

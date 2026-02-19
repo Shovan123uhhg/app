@@ -39,7 +39,7 @@ export default function NewCategorySection({
             {title}
           </h2>
           <Link
-            href="/search?q=SHOE"
+            href="/categories"
             className="text-primary text-sm font-medium hover:underline flex items-center gap-1"
           >
             View All Categories

@@ -9,6 +9,8 @@ import {
   signOut,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   sendPasswordResetEmail,
 } from "firebase/auth";
 import { auth, db } from "@/lib/firebase/config";
@@ -55,6 +57,23 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     });
 
     return unsubscribe;
+  }, []);
+
+  // Handle redirect result for Google Sign-In fallback
+  useEffect(() => {
+    const handleRedirectResult = async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        if (result?.user) {
+          await persistUserProfile(result.user);
+        }
+      } catch (err: any) {
+        console.error("Redirect sign-in error:", err);
+        setError(err.message || "Failed to complete sign-in");
+      }
+    };
+
+    handleRedirectResult();
   }, []);
 
   const signIn = async (email: string, password: string) => {
@@ -127,15 +146,42 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const signInWithGoogle = async () => {
     setLoading(true);
     setError(null);
+    const provider = new GoogleAuthProvider();
+    
     try {
-      const provider = new GoogleAuthProvider();
+      console.log("Starting Google sign-in with popup");
+      // Try popup first for better UX
       const userCredential = await signInWithPopup(auth, provider);
+      console.log("Google sign-in successful:", userCredential.user.uid);
       await persistUserProfile(userCredential.user);
+      console.log("User profile persisted");
     } catch (err: any) {
-      setError(err.message || "Failed to sign in with Google");
-      throw err;
-    } finally {
-      setLoading(false);
+      console.error("Google sign-in error details:", {
+        code: err.code,
+        message: err.message,
+        name: err.name,
+        stack: err.stack,
+        fullError: err
+      });
+      
+      // If popup is blocked or any other error, use redirect directly
+      try {
+        console.log("Using redirect method for Google sign-in");
+        await signInWithRedirect(auth, provider);
+        // Redirect will happen, so we don't need to do anything else
+        // The redirect result will be handled by the useEffect above
+      } catch (redirectErr: any) {
+        console.error("Redirect sign-in error details:", {
+          code: redirectErr.code,
+          message: redirectErr.message,
+          name: redirectErr.name,
+          stack: redirectErr.stack,
+          fullError: redirectErr
+        });
+        setError(redirectErr.message || "Failed to sign in with Google");
+        setLoading(false);
+        throw redirectErr;
+      }
     }
   };
 

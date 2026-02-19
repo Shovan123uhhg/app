@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Eye, EyeOff, Loader2, AlertCircle, Check } from "lucide-react";
+import { Eye, EyeOff, Loader2, AlertCircle, Check, ChevronDown, ChevronUp } from "lucide-react";
 import {
   validateRegisterForm,
   getAuthErrorMessage,
@@ -16,6 +16,7 @@ const RegisterForm: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showAllRequirements, setShowAllRequirements] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -109,13 +110,22 @@ const RegisterForm: React.FC = () => {
     setIsSubmitting(true);
 
     try {
+      console.log("RegisterForm: Initiating Google sign-in");
       await signInWithGoogle();
       setSuccess(true);
       setTimeout(() => {
         router.push(redirectTo);
       }, 500);
     } catch (error) {
-      setSubmitError(getAuthErrorMessage(error));
+      console.error("RegisterForm: Google sign-in error caught", {
+        error,
+        type: typeof error,
+        isFirebaseError: error instanceof Error,
+        message: error instanceof Error ? error.message : String(error)
+      });
+      const errorMessage = getAuthErrorMessage(error);
+      console.log("RegisterForm: Displaying error message", errorMessage);
+      setSubmitError(errorMessage);
     } finally {
       setIsSubmitting(false);
     }
@@ -125,7 +135,7 @@ const RegisterForm: React.FC = () => {
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8">
         <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
+          <h2 className="mt-6 text-center text-2xl sm:text-3xl font-extrabold text-gray-900">
             Create your account
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
@@ -273,20 +283,61 @@ const RegisterForm: React.FC = () => {
                     />
                   </div>
                   
-                  {/* Password Requirements List */}
-                  <div className="mt-2 space-y-1">
-                    {passwordStrength.requirements.map((req, index) => (
-                      <div key={index} className="flex items-center text-xs">
-                        {req.met ? (
-                          <Check className="w-3 h-3 mr-1 text-green-500" />
-                        ) : (
-                          <AlertCircle className="w-3 h-3 mr-1 text-gray-300" />
-                        )}
-                        <span className={req.met ? "text-green-600" : "text-gray-500"}>
-                          {req.text}
-                        </span>
-                      </div>
-                    ))}
+                  {/* Password Requirements List - Collapsible on mobile */}
+                  <div className="mt-2">
+                    {/* Show unmet requirements first, then option to expand */}
+                    {(() => {
+                      const unmetReqs = passwordStrength.requirements.filter(r => !r.met);
+                      const metReqs = passwordStrength.requirements.filter(r => r.met);
+                      const displayReqs = showAllRequirements 
+                        ? passwordStrength.requirements 
+                        : unmetReqs.length > 0 
+                          ? unmetReqs 
+                          : metReqs.slice(0, 2);
+                      
+                      return (
+                        <>
+                          <div className="space-y-1">
+                            {displayReqs.map((req, index) => (
+                              <div key={index} className="flex items-center text-xs">
+                                {req.met ? (
+                                  <Check className="w-3 h-3 mr-1 text-green-500" />
+                                ) : (
+                                  <AlertCircle className="w-3 h-3 mr-1 text-gray-300" />
+                                )}
+                                <span className={req.met ? "text-green-600" : "text-gray-500"}>
+                                  {req.text}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                          
+                          {/* Show expand/collapse button if there are more requirements */}
+                          {passwordStrength.requirements.length > displayReqs.length && (
+                            <button
+                              type="button"
+                              onClick={() => setShowAllRequirements(true)}
+                              className="mt-1 text-xs text-blue-600 hover:text-blue-500 flex items-center"
+                            >
+                              Show all requirements
+                              <ChevronDown className="w-3 h-3 ml-0.5" />
+                            </button>
+                          )}
+                          
+                          {/* Show collapse button when expanded */}
+                          {showAllRequirements && passwordStrength.requirements.length === displayReqs.length && (
+                            <button
+                              type="button"
+                              onClick={() => setShowAllRequirements(false)}
+                              className="mt-1 text-xs text-blue-600 hover:text-blue-500 flex items-center sm:hidden"
+                            >
+                              Show less
+                              <ChevronUp className="w-3 h-3 ml-0.5" />
+                            </button>
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               )}

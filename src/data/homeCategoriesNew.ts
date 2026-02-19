@@ -6,9 +6,9 @@ export interface CategoryItem {
 
 export const homeCategoriesNew: CategoryItem[] = [
   { 
-    name: "Ethnic Wear", 
-    image: "https://images.unsplash.com/photo-1595152772835-219674b2a8a6?w=400&h=400&fit=crop&crop=center", 
-    slug: "ethnic-wear"
+    name: "Smartphones", 
+    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=400&fit=crop&crop=center", 
+    slug: "smartphones"
   },
   { 
     name: "Western Dresses", 

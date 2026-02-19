@@ -52,7 +52,6 @@ export default function ProductGrid({
         <ProductCard
           key={product._id.toString()}
           product={product}
-          showAddToCart={true}
         />
       ))}
     </div>

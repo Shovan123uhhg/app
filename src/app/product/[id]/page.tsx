@@ -16,6 +16,7 @@ import ShippingCard from '@/components/product/ShippingCard';
 import SellerCard from '@/components/product/SellerCard';
 import Breadcrumb, { generateProductBreadcrumbs } from '@/components/product/Breadcrumb';
 import ProductTabs from '@/components/product/ProductTabs';
+import RelatedProducts from '@/components/product/RelatedProducts';
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -394,6 +395,13 @@ export default function ProductDetailPage() {
             subcategory={product.subcategory}
           />
         </div>
+
+        {/* Related Products - Full Width */}
+        <RelatedProducts
+          productId={id}
+          category={product.category}
+          subcategory={product.subcategory}
+        />
       </main>
 
       {/* Mobile Sticky Add to Cart */}

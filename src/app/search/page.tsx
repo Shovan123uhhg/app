@@ -32,26 +32,6 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       products = await searchProducts(query);
       console.log('SearchPage received products:', products.length);
       
-      // Debug: Test JSON stringification of products
-      console.log('Debug: Testing JSON stringification of products');
-      try {
-        for (let i = 0; i < products.length; i++) {
-          console.log(`Debug: Stringifying product ${i}`);
-          const productJson = JSON.stringify(products[i]);
-          console.log(`Debug: Product ${i} stringified successfully, length: ${productJson.length}`);
-        }
-        console.log('Debug: All products stringified successfully');
-      } catch (stringifyError) {
-        console.error('Debug: JSON stringification error:', stringifyError);
-        if (stringifyError instanceof Error) {
-          if (stringifyError.message.includes('circular')) {
-            console.error('Debug: Circular reference detected');
-          }
-          if (stringifyError.message.includes('stack')) {
-            console.error('Debug: Stack overflow detected');
-          }
-        }
-      }
     } catch (err) {
       error = err instanceof Error ? err.message : 'An error occurred';
       console.error('SearchPage error:', err);
@@ -59,7 +39,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   }
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -92,8 +72,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         }}
       />
       
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Search Results</h1>
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2">Search Results</h1>
         <p className="text-gray-600 dark:text-gray-300">
           Searching for: <span className="font-semibold">{query}</span> (Found {products.length} results)
         </p>
