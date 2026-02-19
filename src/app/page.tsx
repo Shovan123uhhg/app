@@ -91,13 +91,6 @@ export default function Home() {
     return products.slice(0, 8);
   };
 
-  const getBestSellers = (products: Product[]) => {
-    // For now, shuffle and take 8 products as "best sellers"
-    // TODO: Implement actual best sellers logic based on sales count
-    const shuffled = [...products].sort(() => 0.5 - Math.random());
-    return shuffled.slice(0, 8);
-  };
-
   if (error) {
     return (
       <div className="bg-background dark:bg-background-dark min-h-screen">
